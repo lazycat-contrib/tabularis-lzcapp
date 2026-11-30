@@ -1,0 +1,78 @@
+application:
+  subdomain: tabularis
+  public_path: [/]
+  upstreams:
+    - location: /
+      backend: http://tabularis:8080/
+      fix_websocket_header: true
+
+services:
+  tabularis:
+    # ghcr.io/tabularisdb/tabularis:0.34.0（amd64/arm64 多架构）
+    image: ghcr.1ms.run/tabularisdb/tabularis:0.34.0@sha256:5a8526473c2cfbec0ac1e1196952e69db34160aeda014609d121f2ebf7f0d7cd
+    environment:
+      - TZ=Asia/Shanghai
+      # 入口域名固定：服务器只应答 public URL 的 Host 头（含 /healthz 探测）
+      - TABULARIS_PUBLIC_URL=https://{{ .S.AppDomain }}
+      # 登录密码（≥12 位）；不设置则首次启动自动生成到 /data/web-password
+      - TABULARIS_WEB_PASSWORD={{ .U.web_password }}
+      # 加密已保存的数据库连接凭据（≥16 位），务必与数据一起备份
+      - TABULARIS_SECRET_KEY={{ .U.secret_key }}
+      # 反向代理网段：懒猫 ingress 转发来源在容器网络内，放行本网段以解析真实客户端 IP
+      - TABULARIS_TRUSTED_PROXIES=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+    # 上游镜像 UID 10001，全部状态存 /data
+    binds: [/lzcapp/var/tabularis:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 4 -H 'Host: {{ .S.AppDomain }}' http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+locales:
+  zh:
+    web_password:
+      name: "登录密码"
+      description: "Web 界面登录密码，至少 12 个字符。用于登录 Tabularis 工作台。"
+    secret_key:
+      name: "凭据加密密钥"
+      description: "加密保存的数据库连接密码，至少 16 个字符。请妥善保管：丢失后已保存的连接凭据将无法解密。"
+    usage: |
+      Tabularis 是开源 SQL 工作台：内置 PostgreSQL、MySQL/MariaDB、SQLite 三种驱动，30 个驱动插件（DuckDB、ClickHouse、Redis、SQL Server、Firestore 等），并内置 MCP 服务器供 Claude、Cursor 等 AI 客户端读取库表结构、执行查询。
+
+      **登录**
+      - 用安装时设置的登录密码登录 Web 界面
+
+      **连接数据库**
+      1. 首页新建连接：选择驱动类型，填入主机、端口、账号密码
+      2. 应用内可直接管理表结构、编辑数据、运行 SQL 笔记本、查看可视化执行计划
+      3. 已保存的连接凭据用安装时设置的加密密钥加密存储在应用数据目录
+
+      **AI 客户端接入（MCP）**
+      - 在 Claude / Cursor / Devin 中添加 MCP 服务器，地址填本应用的 MCP 端点（应用内「MCP」页可查看连接说明与令牌）
+      - AI 客户端即可在同一数据库上读取结构、执行查询
+
+      **注意事项**
+      - 数据库主机名请填局域网地址或公网地址；如需连接懒猫上其他应用内的数据库，使用对应应用的内部服务地址
+      - SSH 隧道功能可用（镜像内置 ssh 客户端）
+      - 升级前建议在应用数据目录备份 /data（含加密密钥配置）
+en:
+  usage: |
+      Tabularis is an open-source SQL workspace: PostgreSQL, MySQL/MariaDB and SQLite built in, 30 driver plugins (DuckDB, ClickHouse, Redis, SQL Server, Firestore, ...), and a built-in MCP server so Claude, Cursor or Devin can read your schema and run queries.
+
+      **Sign in**
+      - Log in to the web UI with the password set at installation
+
+      **Connect databases**
+      1. Create a connection: pick a driver, fill in host, port and credentials
+      2. Manage schemas, edit data, run SQL notebooks and view visual EXPLAIN plans
+      3. Saved credentials are encrypted with the key set at installation, stored in the app data directory
+
+      **AI clients (MCP)**
+      - Add the MCP server in Claude / Cursor / Devin; see the in-app MCP page for the endpoint and token
+      - AI clients can then read schema and run queries on the same databases
+
+      **Notes**
+      - Use LAN/public addresses for database hosts; for databases inside other LazyCat apps use their internal service address
+      - SSH tunnels work out of the box (ssh client included in the image)
+      - Back up /data in the app data directory (with the encryption key) before upgrading

@@ -1,0 +1,12 @@
+package: community.lazycat.app.tabularis
+version: 0.34.0
+name: Tabularis
+description: "Open-source SQL workspace with 30+ driver plugins, built-in MCP server for AI clients"
+min_os_version: 1.5.0
+homepage: https://github.com/TabularisDB/tabularis
+author: TabularisDB
+license: Apache-2.0
+locales:
+  zh:
+    name: Tabularis
+    description: "开源 SQL 工作台：内置 3 种数据库驱动、30 个驱动插件（DuckDB、ClickHouse、Redis 等），内置 MCP 服务器可让 Claude/Cursor 读取库表结构并执行查询"

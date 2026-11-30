@@ -1,0 +1,23 @@
+params:
+  - id: web_password
+    type: secret
+    name: "Web Login Password"
+    description: "Password for the Tabularis web UI, at least 12 characters."
+    default_value: "$random(len=20)"
+    optional: false
+
+  - id: secret_key
+    type: secret
+    name: "Credential Encryption Key"
+    description: "Encrypts saved database credentials, at least 16 characters. Back it up: a lost key makes stored credentials unrecoverable."
+    default_value: "$random(len=32)"
+    optional: false
+
+locales:
+  zh:
+    web_password:
+      name: "登录密码"
+      description: "Tabularis Web 界面的登录密码，至少 12 个字符。"
+    secret_key:
+      name: "凭据加密密钥"
+      description: "加密已保存的数据库连接凭据，至少 16 个字符。请备份：丢失后已存凭据无法恢复。"
