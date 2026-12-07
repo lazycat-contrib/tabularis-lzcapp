@@ -5,11 +5,11 @@ application:
     - location: /
       backend: http://tabularis:8080/
       fix_websocket_header: true
-
 services:
   tabularis:
     # ghcr.io/tabularisdb/tabularis:0.34.0（amd64/arm64 多架构）
-    image: ghcr.1ms.run/tabularisdb/tabularis:0.34.0@sha256:5a8526473c2cfbec0ac1e1196952e69db34160aeda014609d121f2ebf7f0d7cd
+    # upstream: ghcr.io/tabularisdb/tabularis:0.35.0
+    image: ghcr.1ms.run/tabularisdb/tabularis:0.35.0
     environment:
       - TZ=Asia/Shanghai
       # 入口域名固定：服务器只应答 public URL 的 Host 头（含 /healthz 探测）
@@ -21,14 +21,13 @@ services:
       # 反向代理网段：懒猫 ingress 转发来源在容器网络内，放行本网段以解析真实客户端 IP
       - TABULARIS_TRUSTED_PROXIES=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
     # 上游镜像 UID 10001，全部状态存 /data
-    binds: [/lzcapp/var/tabularis:/data]
+    binds: ['/lzcapp/var/tabularis:/data']
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS --max-time 4 -H 'Host: {{ .S.AppDomain }}' http://127.0.0.1:8080/healthz || exit 1"]
       interval: 30s
       timeout: 5s
       retries: 3
       start_period: 20s
-
 locales:
   zh:
     web_password:
@@ -58,21 +57,21 @@ locales:
       - 升级前建议在应用数据目录备份 /data（含加密密钥配置）
 en:
   usage: |
-      Tabularis is an open-source SQL workspace: PostgreSQL, MySQL/MariaDB and SQLite built in, 30 driver plugins (DuckDB, ClickHouse, Redis, SQL Server, Firestore, ...), and a built-in MCP server so Claude, Cursor or Devin can read your schema and run queries.
+    Tabularis is an open-source SQL workspace: PostgreSQL, MySQL/MariaDB and SQLite built in, 30 driver plugins (DuckDB, ClickHouse, Redis, SQL Server, Firestore, ...), and a built-in MCP server so Claude, Cursor or Devin can read your schema and run queries.
 
-      **Sign in**
-      - Log in to the web UI with the password set at installation
+    **Sign in**
+    - Log in to the web UI with the password set at installation
 
-      **Connect databases**
-      1. Create a connection: pick a driver, fill in host, port and credentials
-      2. Manage schemas, edit data, run SQL notebooks and view visual EXPLAIN plans
-      3. Saved credentials are encrypted with the key set at installation, stored in the app data directory
+    **Connect databases**
+    1. Create a connection: pick a driver, fill in host, port and credentials
+    2. Manage schemas, edit data, run SQL notebooks and view visual EXPLAIN plans
+    3. Saved credentials are encrypted with the key set at installation, stored in the app data directory
 
-      **AI clients (MCP)**
-      - Add the MCP server in Claude / Cursor / Devin; see the in-app MCP page for the endpoint and token
-      - AI clients can then read schema and run queries on the same databases
+    **AI clients (MCP)**
+    - Add the MCP server in Claude / Cursor / Devin; see the in-app MCP page for the endpoint and token
+    - AI clients can then read schema and run queries on the same databases
 
-      **Notes**
-      - Use LAN/public addresses for database hosts; for databases inside other LazyCat apps use their internal service address
-      - SSH tunnels work out of the box (ssh client included in the image)
-      - Back up /data in the app data directory (with the encryption key) before upgrading
+    **Notes**
+    - Use LAN/public addresses for database hosts; for databases inside other LazyCat apps use their internal service address
+    - SSH tunnels work out of the box (ssh client included in the image)
+    - Back up /data in the app data directory (with the encryption key) before upgrading
