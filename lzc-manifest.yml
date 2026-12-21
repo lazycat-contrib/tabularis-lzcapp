@@ -8,8 +8,8 @@ application:
 services:
   tabularis:
     # ghcr.io/tabularisdb/tabularis:0.34.0（amd64/arm64 多架构）
-    # upstream: ghcr.io/tabularisdb/tabularis:0.36.0
-    image: ghcr.1ms.run/tabularisdb/tabularis:0.36.0
+    # upstream: ghcr.io/tabularisdb/tabularis:0.37.0
+    image: ghcr.1ms.run/tabularisdb/tabularis:0.37.0
     environment:
       - TZ=Asia/Shanghai
       # 入口域名固定：服务器只应答 public URL 的 Host 头（含 /healthz 探测）

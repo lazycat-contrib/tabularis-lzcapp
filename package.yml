@@ -1,5 +1,5 @@
 package: community.lazycat.app.tabularis
-version: 0.36.0
+version: 0.37.0
 name: Tabularis
 description: "Open-source SQL workspace with 30+ driver plugins, built-in MCP server for AI clients"
 min_os_version: 1.5.0
